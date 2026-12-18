@@ -1,47 +1,58 @@
+
 "use strict";
 
 /**
- * POST /api/chat  ->  Netlify Function
- *
- * The Anthropic API key lives ONLY here, read from the environment variable
- * ANTHROPIC_API_KEY. It is never sent to, or visible in, the browser.
+ * POST /api/chat -> Netlify Function
+ * Gemini API key is stored securely in Netlify:
+ * GEMINI_API_KEY
  */
 
 const kb = require("./knowledge");
 
-const API_URL = "https://api.anthropic.com/v1/messages";
-const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
+const API_URL =
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+
 const MAX_TOKENS = 400;
-const MAX_MESSAGES = 8; // most recent turns sent to the model
-const MAX_CHARS = 600; // per message
+const MAX_MESSAGES = 8;
+const MAX_CHARS = 600;
 const MAX_BODY_BYTES = 20000;
 const TIMEOUT_MS = 20000;
 
-// Best-effort rate limit (in-memory; resets when the function instance recycles).
+// Best-effort in-memory rate limit.
 const RATE_LIMIT = 20;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const hits = new Map();
 
 function rateLimited(ip) {
   const now = Date.now();
+
   for (const [key, list] of hits) {
-    const fresh = list.filter((t) => now - t < RATE_WINDOW_MS);
+    const fresh = list.filter(
+      (t) => now - t < RATE_WINDOW_MS
+    );
+
     if (fresh.length) hits.set(key, fresh);
     else hits.delete(key);
   }
+
   const list = hits.get(ip) || [];
+
   if (list.length >= RATE_LIMIT) return true;
+
   list.push(now);
   hits.set(ip, list);
+
   return false;
 }
 
-/* ---------- Knowledge base -> prompt text ---------- */
+/* ---------- Knowledge base ---------- */
 
 const NOT_PROVIDED = "Not provided yet.";
 
 function listOrNone(items, fmt) {
-  return items && items.length ? items.map(fmt).join("\n") : NOT_PROVIDED;
+  return items && items.length
+    ? items.map(fmt).join("\n")
+    : NOT_PROVIDED;
 }
 
 function buildKnowledgeText() {
@@ -51,37 +62,70 @@ function buildKnowledgeText() {
 
   const projects = listOrNone(kb.projects, (p) => {
     const lines = [`- ${p.name}: ${p.summary}`];
-    (p.details || []).forEach((d) => lines.push(`    * ${d}`));
-    if (p.tech && p.tech.length) lines.push(`    * Tech: ${p.tech.join(", ")}`);
+
+    (p.details || []).forEach((d) => {
+      lines.push(`    * ${d}`);
+    });
+
+    if (p.tech && p.tech.length) {
+      lines.push(`    * Tech: ${p.tech.join(", ")}`);
+    }
+
     lines.push(`    * Link: ${p.link || "not provided"}`);
+
     return lines.join("\n");
   });
 
   const c = kb.contact || {};
+
   return [
     `NAME: ${kb.name}`,
     `INTRODUCTION: ${kb.intro || NOT_PROVIDED}`,
+
     `EDUCATION:\n${listOrNone(
       kb.education,
-      (e) => `- ${e.degree}, ${e.institution} (${e.period})${e.note ? " — " + e.note : ""}`
+      (e) =>
+        `- ${e.degree}, ${e.institution} (${e.period})${
+          e.note ? " — " + e.note : ""
+        }`
     )}`,
+
     `TECHNICAL SKILLS:\n${skills || NOT_PROVIDED}`,
+
     `CERTIFICATIONS:\n${listOrNone(
       kb.certifications,
-      (x) => `- ${x.name}${x.issuer ? ", " + x.issuer : ""}${x.year ? " (" + x.year + ")" : ""}`
+      (x) =>
+        `- ${x.name}${x.issuer ? ", " + x.issuer : ""}${
+          x.year ? " (" + x.year + ")" : ""
+        }`
     )}`,
+
     `INTERNSHIP EXPERIENCE:\n${listOrNone(
       kb.internships,
-      (i) => `- ${i.role}, ${i.company} (${i.period})${i.summary ? " — " + i.summary : ""}`
+      (i) =>
+        `- ${i.role}, ${i.company} (${i.period})${
+          i.summary ? " — " + i.summary : ""
+        }`
     )}`,
+
     `PROJECTS:\n${projects}`,
-    `CAREER INTERESTS:\n${listOrNone(kb.careerInterests, (x) => `- ${x}`)}`,
+
+    `CAREER INTERESTS:\n${listOrNone(
+      kb.careerInterests,
+      (x) => `- ${x}`
+    )}`,
+
     `AVAILABILITY: ${kb.availability || NOT_PROVIDED}`,
-    `CONTACT:\n- Email: ${c.email || "not provided"}\n- Phone: ${c.phone || "not provided"}\n- LinkedIn: ${
-      c.linkedin || "not provided"
-    }\n- GitHub: ${c.github || "not provided"}`,
+
+    `CONTACT:\n- Email: ${c.email || "not provided"}\n- Phone: ${
+      c.phone || "not provided"
+    }\n- LinkedIn: ${c.linkedin || "not provided"}\n- GitHub: ${
+      c.github || "not provided"
+    }`,
+
     `RESUME: ${kb.resume || NOT_PROVIDED}`,
-    `EXTRA NOTES:\n${listOrNone(kb.notes, (x) => `- ${x}`)}`,
+
+    `EXTRA NOTES:\n${listOrNone(kb.notes, (x) => `- ${x}`)}`
   ].join("\n\n");
 }
 
@@ -106,22 +150,41 @@ function json(statusCode, body, extraHeaders) {
   return {
     statusCode,
     headers: Object.assign(
-      { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+      },
       extraHeaders || {}
     ),
-    body: JSON.stringify(body),
+    body: JSON.stringify(body)
   };
 }
 
 function sanitizeMessages(input) {
   if (!Array.isArray(input)) return null;
-  let msgs = input
-    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, MAX_CHARS) }))
+
+  const msgs = input
+    .filter(
+      (m) =>
+        m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string"
+    )
+    .map((m) => ({
+      role: m.role,
+      content: m.content.trim().slice(0, MAX_CHARS)
+    }))
     .filter((m) => m.content.length > 0)
     .slice(-MAX_MESSAGES);
-  while (msgs.length && msgs[0].role !== "user") msgs.shift();
-  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return null;
+
+  while (msgs.length && msgs[0].role !== "user") {
+    msgs.shift();
+  }
+
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") {
+    return null;
+  }
+
   return msgs;
 }
 
@@ -129,77 +192,126 @@ function sanitizeMessages(input) {
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "method_not_allowed" }, { Allow: "POST" });
+    return json(
+      405,
+      { error: "method_not_allowed" },
+      { Allow: "POST" }
+    );
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
+
   if (!apiKey) {
-    console.error("ANTHROPIC_API_KEY is not set");
+    console.error("GEMINI_API_KEY is not configured");
     return json(503, { error: "not_configured" });
   }
 
   const raw = event.body || "";
+
   if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
     return json(413, { error: "too_large" });
   }
 
   const ip =
-    (event.headers && (event.headers["x-nf-client-connection-ip"] || event.headers["client-ip"])) ||
+    (event.headers &&
+      (event.headers["x-nf-client-connection-ip"] ||
+        event.headers["client-ip"])) ||
     "unknown";
+
   if (rateLimited(ip)) {
     return json(429, { error: "rate_limited" });
   }
 
   let messages;
+
   try {
     messages = sanitizeMessages(JSON.parse(raw).messages);
   } catch (_) {
     return json(400, { error: "bad_request" });
   }
-  if (!messages) return json(400, { error: "bad_request" });
+
+  if (!messages) {
+    return json(400, { error: "bad_request" });
+  }
+
+  // Gemini uses "model" for assistant messages.
+  const contents = messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }]
+  }));
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  const timer = setTimeout(
+    () => controller.abort(),
+    TIMEOUT_MS
+  );
 
   try {
     const res = await fetch(API_URL, {
       method: "POST",
       signal: controller.signal,
+
       headers: {
-        "content-type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
       },
+
       body: JSON.stringify({
-        model: MODEL,
-        max_tokens: MAX_TOKENS,
-        system: SYSTEM_PROMPT,
-        messages,
-      }),
+        systemInstruction: {
+          parts: [{ text: SYSTEM_PROMPT }]
+        },
+
+        contents,
+
+        generationConfig: {
+          maxOutputTokens: MAX_TOKENS,
+          temperature: 0.3
+        }
+      })
     });
 
     if (!res.ok) {
-      const detail = (await res.text().catch(() => "")).slice(0, 300);
-      console.error(`Anthropic API error ${res.status}: ${detail}`);
-      return json(res.status === 429 ? 429 : 502, { error: "upstream_error" });
+      console.error(`Gemini API error: HTTP ${res.status}`);
+
+      return json(
+        res.status === 429 ? 429 : 502,
+        { error: "upstream_error" }
+      );
     }
 
     const data = await res.json();
-    const reply = (data.content || [])
-      .filter((b) => b.type === "text")
-      .map((b) => b.text)
+
+    const reply = (
+      data.candidates?.[0]?.content?.parts || []
+    )
+      .map((part) => part.text || "")
       .join("\n")
       .trim();
 
-    if (!reply) return json(502, { error: "empty_reply" });
+    if (!reply) {
+      return json(502, { error: "empty_reply" });
+    }
+
     return json(200, { reply });
+
   } catch (err) {
-    console.error("chat function error:", err && err.name === "AbortError" ? "timeout" : err);
+    console.error(
+      "Chat function error:",
+      err && err.name === "AbortError"
+        ? "timeout"
+        : "request_failed"
+    );
+
     return json(504, { error: "upstream_unavailable" });
+
   } finally {
     clearTimeout(timer);
   }
 };
 
 // Exposed for tests.
-exports._internal = { SYSTEM_PROMPT, sanitizeMessages };
+exports._internal = {
+  SYSTEM_PROMPT,
+  sanitizeMessages
+};
