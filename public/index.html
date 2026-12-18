@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathangi Vijayakumar — Data Science Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF8F4;
+    --bg-alt:#F1EDFB;
+    --surface:#FFFFFF;
+    --ink:#1E2233;
+    --muted:#676F8C;
+    --accent:#6C5CE7;
+    --accent-2:#00B8A9;
+    --accent-soft:#E9E4FC;
+    --line: rgba(30,34,51,0.08);
+    --shadow: 0 10px 30px rgba(30,34,51,0.06);
+    --radius: 18px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+
+  ::selection{ background:var(--accent-soft); color:var(--ink); }
+
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk', sans-serif;
+    letter-spacing:-0.02em;
+  }
+
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 6vw;
+    backdrop-filter:blur(10px);
+    background:rgba(250,248,244,0.75);
+    border-bottom:1px solid var(--line);
+    transition:padding .3s ease;
+  }
+  .logo{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size:1.15rem;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 5px var(--accent-soft);
+  }
+  .nav-links{ display:flex; gap:2.2rem; }
+  .nav-links button{
+    background:none; border:none; cursor:pointer;
+    font-family:'Inter', sans-serif; font-size:0.92rem; font-weight:500;
+    color:var(--muted); padding:6px 2px; position:relative;
+    transition:color .25s ease;
+  }
+  .nav-links button::after{
+    content:''; position:absolute; left:0; bottom:-4px;
+    width:0%; height:2px; background:var(--accent);
+    transition:width .3s ease;
+  }
+  .nav-links button.active, .nav-links button:hover{ color:var(--ink); }
+  .nav-links button.active::after{ width:100%; }
+
+  .nav-toggle{ display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; }
+  .nav-toggle span{ width:22px; height:2px; background:var(--ink); }
+
+  /* ---------- Layout ---------- */
+  main{ position:relative; width:100%; min-height:100vh; }
+
+  .page{
+    display:none;
+    min-height:100vh;
+    padding:140px 6vw 80px;
+    opacity:0;
+    transform:translateY(16px);
+  }
+  .page.active{
+    display:block;
+    animation:pageIn .6s cubic-bezier(.16,.8,.3,1) forwards;
+  }
+  @keyframes pageIn{
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---------- Home ---------- */
+  #home.page{ padding-top:0; }
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+    padding:0 6vw;
+    overflow:hidden;
+  }
+  #hero-canvas{
+    position:absolute; inset:0; width:100%; height:100%; z-index:0;
+  }
+  .hero-content{ position:relative; z-index:2; max-width:760px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:0.8rem; color:var(--accent);
+    letter-spacing:0.12em; text-transform:uppercase; margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow .bar{ width:28px; height:1.5px; background:var(--accent); }
+
+  .hero h1{
+    font-size:clamp(2.6rem, 6.5vw, 5rem);
+    font-weight:700; line-height:1.03; color:var(--ink);
+  }
+  .hero h1 span{
+    background:linear-gradient(100deg, var(--accent), var(--accent-2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero-sub{
+    margin-top:22px; font-size:1.15rem; color:var(--muted); max-width:520px;
+    min-height:1.6em;
+  }
+  .hero-sub .cursor{ display:inline-block; width:2px; background:var(--accent); margin-left:2px; animation:blink 1s step-end infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .hero-cta{ margin-top:40px; display:flex; gap:16px; flex-wrap:wrap; }
+  .btn{
+    padding:14px 28px; border-radius:100px; font-weight:600; font-size:0.95rem;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .btn-primary{ background:var(--ink); color:var(--bg); }
+  .btn-primary:hover{ transform:translateY(-3px); box-shadow:0 12px 24px rgba(30,34,51,0.18); }
+  .btn-ghost{ border:1.5px solid var(--line); }
+  .btn-ghost:hover{ transform:translateY(-3px); border-color:var(--accent); color:var(--accent); }
+
+  .scroll-hint{
+    position:absolute; bottom:38px; left:6vw; z-index:2;
+    display:flex; align-items:center; gap:10px;
+    font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:var(--muted);
+  }
+  .scroll-hint .dot-wrap{
+    width:20px; height:32px; border:1.5px solid var(--muted); border-radius:100px;
+    display:flex; justify-content:center; padding-top:6px;
+  }
+  .scroll-hint .dot{
+    width:4px; height:4px; border-radius:50%; background:var(--accent);
+    animation:scrollDot 1.6s ease infinite;
+  }
+  @keyframes scrollDot{ 0%{ transform:translateY(0); opacity:1;} 80%{ transform:translateY(10px); opacity:0;} 100%{opacity:0;} }
+
+  .float-chip{
+    position:absolute; z-index:2;
+    background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
+    border-radius:12px; padding:10px 14px;
+    font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:var(--ink);
+    animation:floatChip 7s ease-in-out infinite;
+  }
+  @keyframes floatChip{
+    0%,100%{ transform:translateY(0px); }
+    50%{ transform:translateY(-16px); }
+  }
+
+  /* ---------- Section heading (shared) ---------- */
+  .section-head{ margin-bottom:56px; max-width:640px; }
+  .section-head .eyebrow{ margin-bottom:14px; }
+  .section-head h2{ font-size:clamp(2rem, 4vw, 2.8rem); font-weight:700; }
+  .section-head p{ margin-top:14px; color:var(--muted); font-size:1.05rem; line-height:1.6; }
+
+  /* ---------- About ---------- */
+  .about-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start;
+  }
+  .avatar-wrap{
+    width:100%; aspect-ratio:1/1; max-width:340px;
+    border-radius:28px; position:relative;
+    background:linear-gradient(150deg, var(--accent-soft), var(--bg-alt));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .avatar-ring{
+    position:absolute; border-radius:50%; border:1.5px solid var(--accent);
+    opacity:0.35; animation:ringPulse 4s ease-in-out infinite;
+  }
+  .avatar-ring.r1{ width:70%; height:70%; }
+  .avatar-ring.r2{ width:90%; height:90%; animation-delay:1s; }
+  @keyframes ringPulse{ 0%,100%{ transform:scale(1); opacity:.35;} 50%{ transform:scale(1.06); opacity:.15;} }
+  .avatar-initials{
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:4.5rem;
+    color:var(--ink); z-index:2;
+  }
+
+  .about-text p{ color:var(--muted); font-size:1.05rem; line-height:1.75; margin-bottom:18px; }
+  .about-text strong{ color:var(--ink); }
+
+  .timeline{ margin-top:34px; border-left:2px solid var(--line); padding-left:24px; }
+  .timeline-item{ position:relative; padding-bottom:26px; }
+  .timeline-item:last-child{ padding-bottom:0; }
+  .timeline-item::before{
+    content:''; position:absolute; left:-30px; top:4px;
+    width:10px; height:10px; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-soft);
+  }
+  .timeline-item .tag{ font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:var(--accent-2); }
+  .timeline-item h4{ font-size:1.05rem; margin:4px 0 4px; }
+  .timeline-item p{ color:var(--muted); font-size:0.92rem; }
+
+  .stat-row{ display:flex; gap:36px; margin-top:40px; flex-wrap:wrap; }
+  .stat{ }
+  .stat .num{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:2.1rem; color:var(--accent); }
+  .stat .lbl{ font-size:0.82rem; color:var(--muted); margin-top:2px; }
+
+  /* ---------- Skills ---------- */
+  .skills-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:20px; }
+  .skill-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:28px; box-shadow:var(--shadow);
+  }
+  .skill-card h3{ font-size:1.1rem; margin-bottom:22px; display:flex; align-items:center; gap:10px; }
+  .skill-card h3::before{
+    content:''; width:8px; height:8px; border-radius:2px; background:var(--accent-2); display:inline-block;
+  }
+  .skill-row{ margin-bottom:18px; }
+  .skill-row:last-child{ margin-bottom:0; }
+  .skill-row-top{ display:flex; justify-content:space-between; font-size:0.92rem; }
+  .bar-track{ height:7px; background:var(--bg-alt); border-radius:100px; overflow:hidden; }
+  .bar-fill{
+    height:100%; border-radius:100px; width:0%;
+    background:linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition:width 1.2s cubic-bezier(.16,.8,.3,1);
+  }
+
+  .chip-cloud{ display:flex; flex-wrap:wrap; gap:10px; margin-top:44px; }
+  .chip{
+    padding:9px 16px; border-radius:100px; background:var(--surface);
+    border:1px solid var(--line); font-size:0.85rem; font-family:'JetBrains Mono', monospace;
+    transition:transform .25s ease, border-color .25s ease, color .25s ease;
+  }
+  .chip:hover{ transform:translateY(-3px); border-color:var(--accent); color:var(--accent); }
+
+  /* ---------- Contact ---------- */
+  .contact-grid{ display:grid; grid-template-columns:1.1fr 1fr; gap:60px; }
+  .contact-cards{ display:flex; flex-direction:column; gap:16px; }
+  .contact-card{
+    display:flex; align-items:center; gap:18px;
+    background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    padding:20px 22px; box-shadow:var(--shadow);
+    transition:transform .25s ease, border-color .25s ease;
+  }
+  .contact-card:hover{ transform:translateX(6px); border-color:var(--accent); }
+  .icon-wrap{
+    width:44px; height:44px; border-radius:12px; background:var(--accent-soft);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    color:var(--accent);
+  }
+  .contact-card .label{ font-size:0.78rem; color:var(--muted); font-family:'JetBrains Mono', monospace; }
+  .contact-card .value{ font-size:1rem; font-weight:600; margin-top:2px; }
+
+  .contact-note{
+    background:var(--bg-alt); border-radius:20px; padding:36px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .contact-note h3{ font-size:1.5rem; margin-bottom:14px; }
+  .contact-note p{ color:var(--muted); line-height:1.7; }
+  .contact-note .signature{ margin-top:26px; font-family:'Space Grotesk', sans-serif; font-size:1.3rem; }
+
+  footer{
+    text-align:center; padding:30px 6vw; color:var(--muted); font-size:0.82rem;
+    border-top:1px solid var(--line);
+  }
+
+  @media (max-width:860px){
+    .nav-links{
+      position:fixed; top:70px; right:6vw; left:6vw;
+      background:var(--surface); border:1px solid var(--line); border-radius:16px;
+      flex-direction:column; padding:14px; gap:0; box-shadow:var(--shadow);
+      transform:translateY(-12px); opacity:0; pointer-events:none;
+      transition:all .3s ease;
+    }
+    .nav-links.open{ transform:translateY(0); opacity:1; pointer-events:all; }
+    .nav-links button{ padding:12px 6px; width:100%; text-align:left; }
+    .nav-toggle{ display:flex; }
+    .about-grid, .contact-grid{ grid-template-columns:1fr; }
+    .skills-grid{ grid-template-columns:1fr; }
+    .avatar-wrap{ margin:0 auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+<link rel="stylesheet" href="chatbot/chatbot.css">
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span class="logo-dot"></span> Mathangi&nbsp;V.</div>
+  <div class="nav-links" id="navLinks">
+    <button data-page="home" class="active">Home</button>
+    <button data-page="about">About</button>
+    <button data-page="skills">Skills</button>
+    <button data-page="contact">Contact</button>
+  </div>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+</nav>
+
+<main>
+
+  <!-- HOME -->
+  <section class="page active" id="home">
+    <div class="hero">
+      <canvas id="hero-canvas"></canvas>
+
+      <div class="hero-content">
+        <div class="eyebrow"><span class="bar"></span> Data Science Student · Aspiring Agentic AI Engineer</div>
+        <h1>Mathangi<br><span>Vijayakumar</span></h1>
+        <div class="hero-sub" id="typedText"></div>
+        <div class="hero-cta">
+          <a href="#" class="btn btn-primary" data-page-link="contact">Hire me / Get in touch</a>
+          <a href="#" class="btn btn-ghost" data-page-link="skills">View skills</a>
+        </div>
+      </div>
+
+      <div class="scroll-hint"><div class="dot-wrap"><div class="dot"></div></div> explore</div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="page" id="about">
+    <div class="section-head">
+      <div class="eyebrow"><span class="bar"></span> About</div>
+      <h2>The person behind the notebooks.</h2>
+    </div>
+
+    <div class="about-grid">
+      <div>
+        <div class="avatar-wrap">
+          <div class="avatar-ring r1"></div>
+          <div class="avatar-ring r2"></div>
+          <div class="avatar-initials">MV</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat"><div class="num">3rd</div><div class="lbl">Year of study</div></div>
+          <div class="stat"><div class="num">5+</div><div class="lbl">DS/ML projects</div></div>
+          <div class="stat"><div class="num">1</div><div class="lbl">Integrated M.Sc.</div></div>
+        </div>
+      </div>
+
+      <div class="about-text">
+        <p>I'm <strong>Mathangi Vijayakumar</strong>, a third-year <strong>Integrated M.Sc. Data Science</strong> student at <strong>SASTRA Deemed University</strong>. I enjoy turning raw, messy data into clear stories — whether that's through a machine learning model, a clean visualization, or a well-written query.</p>
+        <p>My interests sit at the intersection of statistics, programming, and problem-solving. I like projects that start with a question, move through data cleaning and exploration, and end with an insight or model that actually helps someone make a decision.</p>
+        <p>Outside of coursework, I'm continually building small projects to sharpen my skills in Python, SQL, and machine learning — and I'm actively looking for internships and collaborations where I can apply what I'm learning to real-world problems.</p>
+        <p>I'm currently working toward becoming an <strong>Agentic AI Engineer</strong> — building LLM-powered agents that can reason, use tools, and automate multi-step tasks. I'm also open to <strong>freelance work</strong> in data analysis, ML, and AI agent development.</p>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="tag">2023 — PRESENT</div>
+            <h4>Integrated M.Sc. Data Science</h4>
+            <p>SASTRA Deemed University · Currently in 3rd year</p>
+          </div>
+          <div class="timeline-item">
+            <div class="tag">ONGOING</div>
+            <h4>Self-driven Projects &amp; Coursework</h4>
+            <p>Applied statistics, machine learning, and data visualization work</p>
+          </div>
+          <div class="timeline-item">
+            <div class="tag">IN PROGRESS</div>
+            <h4>Agentic AI &amp; Freelancing</h4>
+            <p>Learning LLM agent frameworks and taking on freelance data/AI projects</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="page" id="skills">
+    <div class="section-head">
+      <div class="eyebrow"><span class="bar"></span> Skills</div>
+      <h2>Tools I use to work with data.</h2>
+      <p>A snapshot of my current toolkit.</p>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <h3>Programming Languages</h3>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Python</span><span class="mono">90%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="90"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>R Studio</span><span class="mono">78%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="78"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>C++</span><span class="mono">65%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="65"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>C</span><span class="mono">60%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="60"></div></div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <h3>Data Science &amp; ML</h3>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Machine Learning</span><span class="mono">80%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="80"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Statistics &amp; Probability</span><span class="mono">75%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="75"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Data Visualization</span><span class="mono">80%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="80"></div></div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <h3>Agentic AI &amp; LLMs</h3>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Claude / LLM APIs</span><span class="mono">80%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="80"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Prompt Engineering</span><span class="mono">75%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="75"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Agent Frameworks</span><span class="mono">60%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="60"></div></div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <h3>Working Style</h3>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Problem Solving</span><span class="mono">85%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="85"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Communication</span><span class="mono">80%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="80"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span>Fast Learner</span><span class="mono">88%</span></div>
+          <div class="bar-track"><div class="bar-fill" data-fill="88"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chip-cloud">
+      <div class="chip">NumPy</div>
+      <div class="chip">Pandas</div>
+      <div class="chip">Scikit-learn</div>
+      <div class="chip">TensorFlow</div>
+      <div class="chip">Jupyter</div>
+      <div class="chip">Git &amp; GitHub</div>
+      <div class="chip">MySQL</div>
+      <div class="chip">MS Excel</div>
+      <div class="chip">LangChain</div>
+      <div class="chip">Vector DBs</div>
+      <div class="chip">RAG</div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="page" id="contact">
+    <div class="section-head">
+      <div class="eyebrow"><span class="bar"></span> Contact</div>
+      <h2>Let's work together.</h2>
+      <p>Reach out for internships, collaborations, or just to talk data.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-cards">
+        <a class="contact-card" href="tel:+918610962124">
+          <div class="icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div><div class="label">PHONE</div><div class="value">+91 86109 62124</div></div>
+        </a>
+
+        <a class="contact-card" href="mailto:mathangivijayakumar2007@gmail.com">
+          <div class="icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+          </div>
+          <div><div class="label">EMAIL</div><div class="value">mathangivijayakumar2007@gmail.com</div></div>
+        </a>
+
+        <a class="contact-card" href="https://www.linkedin.com/in/mathangi-vijayakumar-a90038389" target="_blank" rel="noopener">
+          <div class="icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4zM13.5 8.48h-3.8V21h3.8v-6.3c0-1.68.32-3.3 2.4-3.3 2.05 0 2.07 1.92 2.07 3.4V21H21v-6.93c0-3.4-.73-6-4.7-6-1.9 0-3.18 1.05-3.7 2.04h-.05z"/></svg>
+          </div>
+          <div><div class="label">LINKEDIN</div><div class="value">Mathangi Vijayakumar</div></div>
+        </a>
+
+        <a class="contact-card" href="https://github.com/mathangivijayakumar2007-hub" target="_blank" rel="noopener">
+          <div class="icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.5 5.74.5 12.02c0 5.02 3.26 9.28 7.78 10.79.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.17.69-3.84-1.35-3.84-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.53-.29-5.19-1.27-5.19-5.64 0-1.25.44-2.27 1.18-3.07-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.82 1.18 3.07 0 4.38-2.66 5.34-5.2 5.63.41.36.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.2.66.79.55A10.53 10.53 0 0 0 23.5 12.02C23.5 5.74 18.27.5 12 .5z"/></svg>
+          </div>
+          <div><div class="label">GITHUB</div><div class="value">mathangivijayakumar2007-hub</div></div>
+        </a>
+      </div>
+
+      <div class="contact-note">
+        <h3>Open to internships &amp; collaborations</h3>
+        <p>Whether it's a data science internship, a research collaboration, or a project idea worth exploring together — my inbox is open. I usually reply within a day or two.</p>
+        <div class="signature">— Mathangi</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>© 2026 Mathangi Vijayakumar · Built with curiosity and a bit of Python.</footer>
+
+<script>
+  // ---------- Page navigation ----------
+  const pages = document.querySelectorAll('.page');
+  const navButtons = document.querySelectorAll('.nav-links button');
+  const navLinks = document.getElementById('navLinks');
+  const navToggle = document.getElementById('navToggle');
+
+  function showPage(name){
+    pages.forEach(p => p.classList.remove('active'));
+    navButtons.forEach(b => b.classList.remove('active'));
+    document.getElementById(name).classList.add('active');
+    document.querySelector(`.nav-links button[data-page="${name}"]`).classList.add('active');
+    window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+    navLinks.classList.remove('open');
+    if(name === 'skills'){ animateSkillBars(); }
+  }
+
+  navButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=> showPage(btn.dataset.page));
+  });
+  document.querySelectorAll('[data-page-link]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.preventDefault();
+      showPage(el.dataset.pageLink);
+    });
+  });
+  navToggle.addEventListener('click', ()=> navLinks.classList.toggle('open'));
+
+  // ---------- Skill bar animation ----------
+  function animateSkillBars(){
+    document.querySelectorAll('.bar-fill').forEach(bar=>{
+      const target = bar.dataset.fill;
+      bar.style.width = '0%';
+      requestAnimationFrame(()=>{
+        setTimeout(()=>{ bar.style.width = target + '%'; }, 60);
+      });
+    });
+  }
+
+  // ---------- Typed subtitle ----------
+  const typedEl = document.getElementById('typedText');
+  const phrases = [
+    'Integrated M.Sc. Data Science student.',
+    'Turning raw data into real insight.',
+    'Aspiring Agentic AI Engineer.',
+    'Open for freelance data & AI projects.'
+  ];
+  let pIndex = 0, cIndex = 0, deleting = false;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function typeLoop(){
+    if(reduceMotion){ typedEl.textContent = phrases[0]; return; }
+    const current = phrases[pIndex];
+    if(!deleting){
+      cIndex++;
+      typedEl.innerHTML = current.slice(0, cIndex) + '<span class="cursor">&nbsp;</span>';
+      if(cIndex === current.length){ deleting = true; setTimeout(typeLoop, 1500); return; }
+    } else {
+      cIndex--;
+      typedEl.innerHTML = current.slice(0, cIndex) + '<span class="cursor">&nbsp;</span>';
+      if(cIndex === 0){ deleting = false; pIndex = (pIndex+1) % phrases.length; }
+    }
+    setTimeout(typeLoop, deleting ? 35 : 55);
+  }
+  typeLoop();
+
+  // ---------- Hero network canvas ----------
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, nodes = [];
+  const mouse = { x:null, y:null };
+
+  function resize(){
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+
+  function initNodes(){
+    nodes = [];
+    const count = Math.min(70, Math.floor((w*h)/18000));
+    for(let i=0;i<count;i++){
+      nodes.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        vx: (Math.random()-0.5)*0.35,
+        vy: (Math.random()-0.5)*0.35,
+        r: Math.random()*1.8+1
+      });
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<nodes.length;i++){
+      const n = nodes[i];
+      n.x += n.vx; n.y += n.vy;
+      if(n.x < 0 || n.x > w) n.vx *= -1;
+      if(n.y < 0 || n.y > h) n.vy *= -1;
+
+      for(let j=i+1;j<nodes.length;j++){
+        const m = nodes[j];
+        const dx = n.x-m.x, dy = n.y-m.y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist < 130){
+          ctx.strokeStyle = `rgba(108,92,231,${0.14 * (1-dist/130)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(n.x,n.y); ctx.lineTo(m.x,m.y); ctx.stroke();
+        }
+      }
+
+      if(mouse.x !== null){
+        const dx = n.x-mouse.x, dy = n.y-mouse.y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist < 160){
+          ctx.strokeStyle = `rgba(0,184,169,${0.25 * (1-dist/160)})`;
+          ctx.beginPath();
+          ctx.moveTo(n.x,n.y); ctx.lineTo(mouse.x,mouse.y); ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = 'rgba(108,92,231,0.55)';
+      ctx.beginPath();
+      ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  document.querySelector('.hero').addEventListener('mousemove', (e)=>{
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+  });
+  document.querySelector('.hero').addEventListener('mouseleave', ()=>{
+    mouse.x = null; mouse.y = null;
+  });
+
+  resize();
+  initNodes();
+  if(!reduceMotion){ draw(); } else {
+    // static single frame for reduced motion
+    ctx.clearRect(0,0,w,h);
+  }
+
+  // ---------- IntersectionObserver fallback trigger for skills on first view ----------
+  const skillsSection = document.getElementById('skills');
+  new MutationObserver(()=>{
+    if(skillsSection.classList.contains('active')) animateSkillBars();
+  }).observe(skillsSection, { attributes:true, attributeFilter:['class'] });
+</script>
+
+<script src="chatbot/chatbot.js" defer></script>
+</body>
+</html>

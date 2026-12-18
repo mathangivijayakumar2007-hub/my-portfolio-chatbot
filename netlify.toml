@@ -1,0 +1,9 @@
+[build]
+  publish   = "public"
+  functions = "netlify/functions"
+
+# The browser calls /api/chat; Netlify routes it to the serverless function.
+[[redirects]]
+  from   = "/api/chat"
+  to     = "/.netlify/functions/chat"
+  status = 200
