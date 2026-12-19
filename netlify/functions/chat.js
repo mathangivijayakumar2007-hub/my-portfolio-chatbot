@@ -1,4 +1,3 @@
-
 "use strict";
 
 /**
@@ -16,7 +15,9 @@ const MAX_TOKENS = 400;
 const MAX_MESSAGES = 8;
 const MAX_CHARS = 600;
 const MAX_BODY_BYTES = 20000;
-const TIMEOUT_MS = 50000;
+
+const TIMEOUT_MS = 12000;
+const MAX_RETRIES = 2;
 
 // Best-effort in-memory rate limit.
 const RATE_LIMIT = 20;
@@ -188,6 +189,84 @@ function sanitizeMessages(input) {
   return msgs;
 }
 
+/* ---------- Gemini retry helper ---------- */
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function requestGemini(payload, apiKey) {
+  let lastError = null;
+
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    const controller = new AbortController();
+
+    const timer = setTimeout(
+      () => controller.abort(),
+      TIMEOUT_MS
+    );
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        signal: controller.signal,
+
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        return { res };
+      }
+
+      const retryable = [429, 500, 502, 503, 504].includes(
+        res.status
+      );
+
+      if (!retryable || attempt === MAX_RETRIES) {
+        return { res };
+      }
+
+      console.warn(
+        `Gemini returned HTTP ${res.status}. Retry ${attempt + 1}/${MAX_RETRIES}`
+      );
+
+      const retryAfter = Number(
+        res.headers.get("retry-after")
+      );
+
+      const delay =
+        Number.isFinite(retryAfter) && retryAfter > 0
+          ? Math.min(retryAfter * 1000, 1500)
+          : 800 * (attempt + 1);
+
+      await sleep(delay);
+
+    } catch (err) {
+      lastError = err;
+
+      console.warn(
+        `Gemini request failed. Retry ${attempt + 1}/${MAX_RETRIES}`
+      );
+
+      if (attempt === MAX_RETRIES) {
+        return { error: lastError };
+      }
+
+      await sleep(800 * (attempt + 1));
+
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return { error: lastError };
+}
+
 /* ---------- Handler ---------- */
 
 exports.handler = async (event) => {
@@ -234,30 +313,14 @@ exports.handler = async (event) => {
     return json(400, { error: "bad_request" });
   }
 
-  // Gemini uses "model" for assistant messages.
   const contents = messages.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }]
   }));
 
-  const controller = new AbortController();
-
-  const timer = setTimeout(
-    () => controller.abort(),
-    TIMEOUT_MS
-  );
-
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      signal: controller.signal,
-
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
-
-      body: JSON.stringify({
+    const result = await requestGemini(
+      {
         systemInstruction: {
           parts: [{ text: SYSTEM_PROMPT }]
         },
@@ -268,11 +331,29 @@ exports.handler = async (event) => {
           maxOutputTokens: MAX_TOKENS,
           temperature: 0.3
         }
-      })
-    });
+      },
+      apiKey
+    );
+
+    if (result.error) {
+      console.error(
+        "Gemini request failed after retries:",
+        result.error.name === "AbortError"
+          ? "timeout"
+          : "request_failed"
+      );
+
+      return json(504, {
+        error: "upstream_unavailable"
+      });
+    }
+
+    const res = result.res;
 
     if (!res.ok) {
-      console.error(`Gemini API error: HTTP ${res.status}`);
+      console.error(
+        `Gemini API error after retries: HTTP ${res.status}`
+      );
 
       return json(
         res.status === 429 ? 429 : 502,
@@ -290,7 +371,9 @@ exports.handler = async (event) => {
       .trim();
 
     if (!reply) {
-      return json(502, { error: "empty_reply" });
+      return json(502, {
+        error: "empty_reply"
+      });
     }
 
     return json(200, { reply });
@@ -298,20 +381,18 @@ exports.handler = async (event) => {
   } catch (err) {
     console.error(
       "Chat function error:",
-      err && err.name === "AbortError"
-        ? "timeout"
-        : "request_failed"
+      err.message || "unknown_error"
     );
 
-    return json(504, { error: "upstream_unavailable" });
-
-  } finally {
-    clearTimeout(timer);
+    return json(502, {
+      error: "upstream_unavailable"
+    });
   }
 };
 
 // Exposed for tests.
 exports._internal = {
   SYSTEM_PROMPT,
-  sanitizeMessages
+  sanitizeMessages,
+  requestGemini
 };
