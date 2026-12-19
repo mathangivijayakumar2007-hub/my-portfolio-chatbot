@@ -16,7 +16,7 @@ const MAX_TOKENS = 400;
 const MAX_MESSAGES = 8;
 const MAX_CHARS = 600;
 const MAX_BODY_BYTES = 20000;
-const TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 50000;
 
 // Best-effort in-memory rate limit.
 const RATE_LIMIT = 20;
