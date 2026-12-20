@@ -1,99 +1,171 @@
+
 "use strict";
 
 /**
  * KNOWLEDGE BASE — the ONLY facts the chatbot is allowed to use.
- *
- * Edit this file to update what the assistant knows. Anything left empty
- * ([] or null) is reported to the model as "not provided yet", so the bot
- * will say the information isn't currently available instead of guessing.
+ * Keep all portfolio information accurate and updated.
  */
+
 module.exports = {
   name: "Mathangi Vijayakumar",
 
   intro:
-    "Mathangi Vijayakumar is a third-year Integrated M.Sc. Data Science student at SASTRA Deemed University. " +
-    "She enjoys turning raw, messy data into clear stories through machine learning models, clean visualizations " +
-    "and well-written queries. Her interests sit at the intersection of statistics, programming and problem-solving. " +
-    "She is working toward becoming an Agentic AI Engineer.",
+    "Mathangi Vijayakumar is a third-year B.Sc. Data Science student at SASTRA Deemed University. " +
+    "She is also learning Agentic AI at Brand Monk Academy. She has worked on projects involving " +
+    "data analytics, machine learning, generative AI, AI applications and business intelligence. " +
+    "She is interested in building practical AI-powered solutions and data-driven applications.",
 
   education: [
     {
-      degree: "Integrated M.Sc. Data Science",
+      degree: "B.Sc. Data Science",
       institution: "SASTRA Deemed University",
-      period: "2023 – present",
+      period: "2024 – present",
       note: "Currently in 3rd year",
     },
     {
       degree: "Agentic AI (learning)",
-      institution: "Brand Mark Academy",
-      period: "Ongoing",
-      note: "Currently learning agentic AI",
+      institution: "Brand Monk Academy",
+      period: "2026 – present",
+      note: "Learning Agentic AI and AI agent development",
     },
   ],
 
   skills: {
-    "Programming languages": ["Python", "R (RStudio)", "C", "C++", "SQL (MySQL)"],
-    "Data science & machine learning": [
-      "Machine learning",
-      "Statistics & probability",
-      "Data visualization",
+    "Programming languages": [
+      "Python",
+      "C",
+      "C++",
+      "SQL",
     ],
+
+    "Data science & machine learning": [
+      "Data analysis",
+      "Machine learning",
+      "Statistics and probability",
+      "Data visualization",
+      "Predictive analytics",
+    ],
+
     "Libraries & tools": [
       "NumPy",
       "Pandas",
       "Scikit-learn",
-      "TensorFlow",
       "Plotly",
       "Streamlit",
       "Jupyter",
-      "Git & GitHub",
+      "Git",
+      "GitHub",
       "MS Excel",
       "Power BI",
     ],
-    "AI & LLMs": ["Claude", "Gemini API (used in her AI Data Analyst project)"],
+
+    "AI & Generative AI": [
+      "Generative AI",
+      "Agentic AI",
+      "Gemini API",
+      "Hugging Face API",
+      "Large Language Models",
+    ],
   },
 
-  certifications: [], // e.g. { name: "...", issuer: "...", year: "..." }
+  certifications: [],
 
-  internships: [], // e.g. { role: "...", company: "...", period: "...", summary: "..." }
+  internships: [],
 
   projects: [
     {
-      name: "AI Data Analyst",
+      name: "AI Marketing Campaign Analyst",
       summary:
-        "A Streamlit web app that lets users explore data and ask questions about it in plain English.",
+        "A Streamlit-based AI-powered marketing analytics application that helps users analyze marketing campaign performance and explore different datasets.",
+
       details: [
-        "Two modes: a marketing-campaign dashboard (Marketing Intelligence Dashboard) and a general CSV analysis mode.",
-        "Natural-language Q&A about the uploaded dataset, powered by the Gemini API.",
-        "Interactive charts built with Plotly.",
-        "Downloadable PDF reports generated with ReportLab.",
-        "A scikit-learn Random Forest model that predicts campaign revenue.",
+        "Marketing campaign dashboard with important KPIs including CTR, CPC, CPM, CPA, conversion rate and ROAS.",
+        "Campaign-level and marketing-channel performance analysis.",
+        "General CSV analysis mode for exploring uploaded datasets.",
+        "Natural-language questions and answers using the Gemini API.",
+        "Interactive charts and visualizations using Plotly.",
+        "Downloadable PDF reports generated using ReportLab.",
+        "Machine learning-based revenue prediction using a Random Forest model.",
+        "Historical campaign performance analysis and budget allocation insights.",
       ],
-      tech: ["Python", "Streamlit", "Gemini API", "Plotly", "ReportLab", "Scikit-learn"],
+
+      tech: [
+        "Python",
+        "Streamlit",
+        "Pandas",
+        "Plotly",
+        "Gemini API",
+        "ReportLab",
+        "Scikit-learn",
+      ],
+
       link: null,
     },
+
+    {
+      name: "ScamShield AI",
+
+      summary:
+        "An AI-powered scam detection application designed to analyze suspicious messages and help users identify potential online scams.",
+
+      details: [
+        "Built as a Streamlit web application.",
+        "Uses Hugging Face API with the Llama 3.1 model.",
+        "Analyzes user-provided text for potential scam indicators.",
+        "Provides structured JSON-based analysis.",
+        "Displays risk scores and risk levels.",
+        "Identifies suspicious patterns and red flags.",
+        "Provides recommendations to help users stay safe.",
+      ],
+
+      tech: [
+        "Python",
+        "Streamlit",
+        "Hugging Face API",
+        "Llama 3.1",
+        "Generative AI",
+      ],
+
+      link: "https://scamshield-ai-bhvfkrc9vkryjxjciqtwj.streamlit.app/",
+    },
+
     {
       name: "India Water Intelligence: Reservoir & Water Availability Dashboard",
+
       summary:
-        "A Power BI dashboard on reservoir storage and water availability across India.",
+        "A Power BI dashboard designed to monitor reservoir storage and water availability across India.",
+
       details: [
-        "Built from the Central Water Commission (CWC) Weekly Reservoir Storage Bulletin PDFs.",
-        "Data was extracted from the bulletin into clean, separate CSV tables and checked against the source PDF.",
+        "Uses Central Water Commission (CWC) Weekly Reservoir Storage Bulletin PDFs.",
+        "Extracts reservoir information from source PDF documents.",
+        "Organizes extracted information into clean CSV tables.",
+        "Checks extracted data against the original source documents.",
+        "Provides dashboard-based insights into reservoir storage and water availability.",
       ],
-      tech: ["Power BI", "CSV data cleaning"],
+
+      tech: [
+        "Power BI",
+        "Microsoft Excel",
+        "CSV data cleaning",
+        "Data visualization",
+      ],
+
       link: null,
     },
   ],
 
   careerInterests: [
-    "Agentic AI engineering — building LLM-powered agents that can reason, use tools and automate multi-step tasks",
+    "Agentic AI and AI agent development",
     "Data science and machine learning",
-    "Freelance work in data analysis, machine learning and AI agent development",
+    "Business intelligence and data analytics",
+    "Generative AI applications",
+    "AI-powered automation and practical problem-solving",
   ],
 
   availability:
-    "Mathangi is actively looking for internships and collaborations, and is also open to freelance work. " +
-    "She usually replies within a day or two.",
+    "Mathangi is interested in internship opportunities, industry projects, " +
+    "collaborations and opportunities to apply her data science and AI skills. " +
+    "For professional enquiries, visitors can contact her through the Contact page or LinkedIn.",
 
   contact: {
     email: "mathangivijayakumar2007@gmail.com",
@@ -101,10 +173,14 @@ module.exports = {
     github: "https://github.com/mathangivijayakumar2007-hub",
   },
 
-  resume: null, // e.g. "https://yoursite.netlify.app/resume.pdf"
+  resume: null,
 
-  // Extra caveats the assistant should respect.
   notes: [
-    "Her portfolio mentions 5+ data science / ML projects, but only the projects listed above are described here. For anything else, say it isn't currently available and suggest contacting her.",
+    "Only provide information explicitly available in this knowledge base.",
+    "Do not invent education details, certifications, internship experience, project results or achievements.",
+    "If information is unavailable, politely say it is not currently provided and suggest contacting Mathangi.",
+    "The AI Marketing Campaign Analyst is the correct project name, not AI Data Analyst.",
+    "Brand Monk Academy is the correct academy name, not Brand Mark Academy.",
+    "Do not claim that Mathangi has completed her degree. She is currently studying.",
   ],
 };
